@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="dashboard">
-  <meta name="design-style" content="aurora">
+  <meta name="design-style" content="aurora"> 
   <title>Operation 2027 — Academic Operating System (AOS)</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1027,6 +1027,7 @@
   <api-shim></api-shim>
 
   <script>
+          const STORAGE_KEY = 'operation_2027_state_v1';
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', group: 'Command' },
       { id: 'missions', label: 'Mission Control', icon: 'crosshair', group: 'Command' },
@@ -1539,13 +1540,20 @@
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
           await window.notebookAppApi.setAppState(appState);
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         }
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         setAutosaveText(`Autosaved ${hh}:${mm}`, false);
       } catch (err) {
-        setAutosaveText('Offline Buffer Active', true);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          setAutosaveText('Saved locally', false);
+        } catch (storageErr) {
+          setAutosaveText('Offline Buffer Active', true);
+        }
       }
     }
 
